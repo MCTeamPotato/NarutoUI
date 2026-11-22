@@ -185,6 +185,11 @@ public final class MuiShimmerFactory implements MuiWidgetFactory {
     }
 
     @Override
+    public @NotNull MuiNumberField numberField(@NotNull Context context, @NotNull MuiTheme theme, int value) {
+        return MuiNumberField.create(context, theme, value);
+    }
+
+    @Override
     public <T> @NotNull MuiDropdown<T> dropdown(@NotNull Context context, @NotNull MuiTheme theme, @NotNull List<MuiOption<T>> options) {
         return MuiControls.withFactory(this, () -> MuiDropdown.create(context, theme, options));
     }
