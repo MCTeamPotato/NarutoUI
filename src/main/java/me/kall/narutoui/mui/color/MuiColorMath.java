@@ -11,6 +11,13 @@ import org.jetbrains.annotations.NotNull;
 public final class MuiColorMath {
     /** Opaque alpha. */
     public static final int OPAQUE = 0xFF000000;
+    /** Text color used on light surfaces. */
+    public static final int INK = 0xFF14161A;
+    /** Text color used on dark surfaces. */
+    public static final int PAPER = 0xFFF5F6F8;
+
+    /** Luminance above which a surface counts as light and takes {@link #INK}. */
+    private static final double LIGHT_SURFACE = 0.18D;
 
     private MuiColorMath() {}
 
@@ -45,6 +52,16 @@ public final class MuiColorMath {
         return 0.2126D * toLinear((color >> 16) & 0xFF)
                 + 0.7152D * toLinear((color >> 8) & 0xFF)
                 + 0.0722D * toLinear(color & 0xFF);
+    }
+
+    /**
+     * Selects dark or light content for a filled surface.
+     *
+     * @param background surface color
+     * @return {@link #INK} on a light surface, {@link #PAPER} on a dark one
+     */
+    public static int readableOn(int background) {
+        return luminance(background) > LIGHT_SURFACE ? INK : PAPER;
     }
 
     /**

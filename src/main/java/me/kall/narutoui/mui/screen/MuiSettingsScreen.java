@@ -67,6 +67,8 @@ public final class MuiSettingsScreen {
         private String footer = "";
         /** {@code true} to remove the navigation rail and render one page only. */
         private boolean singlePage;
+        /** {@code true} to pause the game while this screen is open. */
+        private boolean pauseGame = true;
         /** Navigation placement for multi-page screens. */
         private MuiNavigation navigation = MuiNavigation.LEFT;
         /** Page-switch transition. */
@@ -129,6 +131,18 @@ public final class MuiSettingsScreen {
          */
         public @NotNull Builder singlePage() {
             this.singlePage = true;
+            return this;
+        }
+
+        /**
+         * Sets whether the game pauses while this screen is open. Only single-player worlds that
+         * are not opened to LAN can pause. Defaults to {@code true}, matching vanilla screens.
+         *
+         * @param pauseGame {@code true} to pause the game
+         * @return this builder
+         */
+        public @NotNull Builder pauseGame(boolean pauseGame) {
+            this.pauseGame = pauseGame;
             return this;
         }
 
@@ -516,6 +530,7 @@ public final class MuiSettingsScreen {
                     .onCloseRequested(this.closeGuard)
                     .onCreated(this.onCreated)
                     .onDestroyed(this.onDestroyed)
+                    .pauseGame(this.pauseGame)
                     .pageTransition(this.pageTransition);
 
             // The delegate owns label resolution, so the lookup is not duplicated here.

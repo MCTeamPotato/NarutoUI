@@ -76,6 +76,8 @@ public final class MuiConfigScreen {
         private String footer = "";
         /** {@code true} to remove the navigation rail and render one page only. */
         private boolean singlePage;
+        /** {@code true} to pause the game while this screen is open. */
+        private boolean pauseGame = true;
         /** Navigation placement for multi-page screens. */
         private MuiNavigation navigation = MuiNavigation.LEFT;
         /** Page-switch transition. */
@@ -139,6 +141,18 @@ public final class MuiConfigScreen {
          */
         public @NotNull Builder singlePage() {
             this.singlePage = true;
+            return this;
+        }
+
+        /**
+         * Sets whether the game pauses while this screen is open. Only single-player worlds that
+         * are not opened to LAN can pause. Defaults to {@code true}, matching vanilla screens.
+         *
+         * @param pauseGame {@code true} to pause the game
+         * @return this builder
+         */
+        public @NotNull Builder pauseGame(boolean pauseGame) {
+            this.pauseGame = pauseGame;
             return this;
         }
 
@@ -533,7 +547,7 @@ public final class MuiConfigScreen {
             }
 
             int initialPageIndex = this.resolveInitialPage();
-            return new Model(this.title, this.subtitle, this.footer, this.singlePage, this.navigation, this.pageTransition, this.resolveTransitionDuration(), this.theme, this.widgetFactory, this.shimmerProfile, this.navigationShimmerable, this.titlesShimmerable, this.contentWidth, this.background, List.copyOf(this.pages), initialPageIndex, this.railHeader, this.railFooter, this.actionBar, this.onCreated, this.onDestroyed, this.closeGuard, this.themeProvider);
+            return new Model(this.title, this.subtitle, this.footer, this.singlePage, this.navigation, this.pageTransition, this.resolveTransitionDuration(), this.theme, this.widgetFactory, this.shimmerProfile, this.navigationShimmerable, this.titlesShimmerable, this.contentWidth, this.background, List.copyOf(this.pages), initialPageIndex, this.railHeader, this.railFooter, this.actionBar, this.onCreated, this.onDestroyed, this.closeGuard, this.themeProvider, this.pauseGame);
         }
 
         /**
@@ -642,8 +656,9 @@ public final class MuiConfigScreen {
      * @param onDestroyed optional destruction callback
      * @param closeGuard  optional guard consulted before a user-initiated close
      * @param themeProvider optional context-aware theme provider
+     * @param pauseGame   whether the game pauses while the screen is open
      */
-    record Model(String title, String subtitle, String footer, boolean singlePage, MuiNavigation navigation, MuiPageTransition pageTransition, long pageTransitionDuration, @Nullable MuiTheme theme, MuiWidgetFactory widgetFactory, MuiShimmerProfile shimmerProfile, MuiShimmerable navigationShimmerable, MuiShimmerable titlesShimmerable, int contentWidth, MuiBackground background, List<PageSpec> pages, int initialPage, @Nullable BiFunction<Context, MuiTheme, View> railHeader, @Nullable BiFunction<Context, MuiTheme, View> railFooter, @Nullable Function<Context, View> actionBar, @Nullable Consumer<MuiConfigFragment> onCreated, @Nullable Consumer<MuiConfigFragment> onDestroyed, @Nullable BooleanSupplier closeGuard, @Nullable Function<Context, MuiTheme> themeProvider) {}
+    record Model(String title, String subtitle, String footer, boolean singlePage, MuiNavigation navigation, MuiPageTransition pageTransition, long pageTransitionDuration, @Nullable MuiTheme theme, MuiWidgetFactory widgetFactory, MuiShimmerProfile shimmerProfile, MuiShimmerable navigationShimmerable, MuiShimmerable titlesShimmerable, int contentWidth, MuiBackground background, List<PageSpec> pages, int initialPage, @Nullable BiFunction<Context, MuiTheme, View> railHeader, @Nullable BiFunction<Context, MuiTheme, View> railFooter, @Nullable Function<Context, View> actionBar, @Nullable Consumer<MuiConfigFragment> onCreated, @Nullable Consumer<MuiConfigFragment> onDestroyed, @Nullable BooleanSupplier closeGuard, @Nullable Function<Context, MuiTheme> themeProvider, boolean pauseGame) {}
 
     /**
      * One page entry, either a low-level body callback or a custom root-view factory.

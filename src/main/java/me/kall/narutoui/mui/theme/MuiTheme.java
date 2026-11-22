@@ -59,6 +59,19 @@ public record MuiTheme(int primary, int onPrimary, int surface, int surfaceLow, 
     }
 
     /**
+     * Returns the nine color tokens of this theme, without the geometry values.
+     * <p>
+     * Consumers that only need colors — a preview card, a generated ramp, a HUD palette — can take
+     * this instead of rebuilding the same {@link MuiThemePalette} by hand.
+     *
+     * @return the color tokens
+     */
+    public @NotNull MuiThemePalette toPalette() {
+        return new MuiThemePalette(this.primary, this.onPrimary, this.surface, this.surfaceLow,
+                this.surfaceHigh, this.onSurface, this.onSurfaceVariant, this.outline, this.error);
+    }
+
+    /**
      * Returns a copy with a different accent color.
      *
      * @param color the replacement primary color
