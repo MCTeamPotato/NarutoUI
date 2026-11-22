@@ -1,11 +1,8 @@
 package me.kall.narutoui.mui.choice;
 
 import icyllis.modernui.core.Context;
-import icyllis.modernui.graphics.drawable.ShapeDrawable;
-import icyllis.modernui.view.View;
-import icyllis.modernui.widget.LinearLayout;
-import me.kall.narutoui.mui.layout.MuiControls;
 import me.kall.narutoui.mui.theme.MuiTheme;
+import me.kall.narutoui.mui.widget.MuiSchemeSwatch;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -92,39 +89,11 @@ public final class MuiThemePicker {
         Choice selected = null;
 
         for (Choice choice : choices) {
-            MuiOption.Preview preview = choice.preview() != null ? choice.preview() : (previewContext, ignored) -> swatch(previewContext, choice.theme());
+            MuiOption.Preview preview = choice.preview() != null ? choice.preview() : (previewContext, ignored) -> MuiSchemeSwatch.of(previewContext, choice.theme());
             options.add(new MuiOption<>(choice, choice.title(), choice.subtitle(), true, null, preview));
             if (selected == null && choice.theme().equals(active)) selected = choice;
         }
 
         return MuiChoiceGrid.create(context, active, options).selected(selected).selectedLabel(inUse);
-    }
-
-    /**
-     * Builds the default theme swatch: an accent bar above a surface block.
-     *
-     * @param context the screen context
-     * @param candidate the previewed theme
-     * @return the preview view
-     */
-    private static @NotNull View swatch(@NotNull Context context, @NotNull MuiTheme candidate) {
-        LinearLayout preview = MuiControls.column(context);
-
-        View accent = new View(context);
-        ShapeDrawable accentBackground = new ShapeDrawable();
-        accentBackground.setCornerRadius(MuiControls.dp(context, 3));
-        accentBackground.setColor(candidate.primary());
-        accent.setBackground(accentBackground);
-        preview.addView(accent, new LinearLayout.LayoutParams(MuiControls.MATCH, MuiControls.dp(context, 8)));
-
-        View body = new View(context);
-        ShapeDrawable bodyBackground = new ShapeDrawable();
-        bodyBackground.setCornerRadius(MuiControls.dp(context, 5));
-        bodyBackground.setColor(candidate.surface());
-        body.setBackground(bodyBackground);
-        LinearLayout.LayoutParams bodyParams = new LinearLayout.LayoutParams(MuiControls.MATCH, MuiControls.dp(context, 42));
-        bodyParams.topMargin = MuiControls.dp(context, 4);
-        preview.addView(body, bodyParams);
-        return preview;
     }
 }

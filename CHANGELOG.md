@@ -73,3 +73,5 @@
 # 1.10.1
 - Fix integer number rows built by `MuiSettingsSection#number(...)` and `MuiControls#numberRow(...)`: the field was created in long mode while listening through `onChangeInt`, so a typed value never reached the callback and the row snapped back to the saved value once focus left the field. The row now uses an integer field, so edits mark the screen dirty and reach the consumer immediately.
 - Add `MuiWidgetFactory#numberField(Context, MuiTheme, int)` and the matching `MuiControls` overload; the `long` overload keeps creating a long field for 64-bit values.
+# 1.10.2
+- Add `pauseGame(boolean)` to `MuiConfigScreen.Builder` and `MuiSettingsScreen.Builder`; a screen can keep the game running while it is open. Configuration screens still pause by default.

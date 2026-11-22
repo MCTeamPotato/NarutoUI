@@ -506,13 +506,14 @@ public final class MuiConfigFragment extends Fragment implements MuiScreenHost, 
     }
 
     /**
-     * Configuration screens pause the game in single-player, matching the vanilla screen behavior.
+     * Configuration screens pause the game in single-player by default; the builder's
+     * {@code pauseGame(false)} keeps the world running for screens that show live content.
      *
-     * @return {@code true}
+     * @return whether the game should pause
      */
     @Override
     public boolean isPauseScreen() {
-        return true;
+        return this.model == null || this.model.pauseGame();
     }
 
     /**
