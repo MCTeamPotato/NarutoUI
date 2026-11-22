@@ -180,6 +180,17 @@ public interface MuiWidgetFactory {
     @NotNull MuiNumberField numberField(@NotNull Context context, @NotNull MuiTheme theme, long value);
 
     /**
+     * Creates an integer numeric input. Use this overload for 32-bit values so the field reports
+     * edits through {@code onChangeInt} instead of the long listener.
+     *
+     * @param context the screen context
+     * @param theme   active theme
+     * @param value   initial value
+     * @return the number field
+     */
+    @NotNull MuiNumberField numberField(@NotNull Context context, @NotNull MuiTheme theme, int value);
+
+    /**
      * Creates a select control.
      *
      * @param context the screen context
@@ -329,6 +340,11 @@ public interface MuiWidgetFactory {
 
         @Override
         public @NotNull MuiNumberField numberField(@NotNull Context context, @NotNull MuiTheme theme, long value) {
+            return this.delegate.numberField(context, this.map(theme), value);
+        }
+
+        @Override
+        public @NotNull MuiNumberField numberField(@NotNull Context context, @NotNull MuiTheme theme, int value) {
             return this.delegate.numberField(context, this.map(theme), value);
         }
 
@@ -501,6 +517,11 @@ public interface MuiWidgetFactory {
 
         @Override
         public @NotNull MuiNumberField numberField(@NotNull Context context, @NotNull MuiTheme theme, long value) {
+            return MuiNumberField.create(context, theme, value);
+        }
+
+        @Override
+        public @NotNull MuiNumberField numberField(@NotNull Context context, @NotNull MuiTheme theme, int value) {
             return MuiNumberField.create(context, theme, value);
         }
 

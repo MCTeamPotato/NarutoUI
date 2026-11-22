@@ -352,6 +352,19 @@ public final class MuiControls {
     }
 
     /**
+     * Creates a themed numeric input for a 32-bit integer. The field is created in integer mode, so
+     * {@link MuiNumberField#onChangeInt(IntConsumer)} receives its edits.
+     *
+     * @param context the screen context
+     * @param theme   active theme
+     * @param value   initial value
+     * @return the number field
+     */
+    public static @NotNull MuiNumberField numberField(@NotNull Context context, @NotNull MuiTheme theme, int value) {
+        return factory().numberField(context, theme, value);
+    }
+
+    /**
      * Creates a themed select control.
      *
      * @param context the screen context
