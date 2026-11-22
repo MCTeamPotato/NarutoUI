@@ -70,3 +70,6 @@
 - Add builders for `MuiBackgroundLabels`, `MuiColorPickerOverlay.Labels` and `MuiCropOverlay.Labels`; add `MuiColorField#value(...)` for a secondary value text.
 - `railHeader` / `railFooter` also accept `BiFunction<Context, MuiTheme, View>`, so a custom logo can use the resolved screen theme directly.
 - Add a host-aware `MuiCropOverlayFactory#create` overload; the default factory follows the screen theme, shimmer profile and widget factory.
+# 1.10.1
+- Fix integer number rows built by `MuiSettingsSection#number(...)` and `MuiControls#numberRow(...)`: the field was created in long mode while listening through `onChangeInt`, so a typed value never reached the callback and the row snapped back to the saved value once focus left the field. The row now uses an integer field, so edits mark the screen dirty and reach the consumer immediately.
+- Add `MuiWidgetFactory#numberField(Context, MuiTheme, int)` and the matching `MuiControls` overload; the `long` overload keeps creating a long field for 64-bit values.
