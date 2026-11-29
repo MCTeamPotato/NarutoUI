@@ -48,7 +48,7 @@ public final class MuiHintBadge extends FrameLayout implements MuiShimmerContain
 
     @Override
     public void setShimmerable(@NotNull MuiShimmerable marker) {
-        /** Marker applied to the text and outline. */
+        /* Marker applied to the text and outline. */
         MuiShimmerScope.apply(this.text, marker);
         this.outline.setShimmerable(marker);
         MuiShimmer.refresh();

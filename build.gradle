@@ -67,6 +67,7 @@ dependencies {
     if (!isNeo && hasMixin) {
         shadow(annotationProcessor("io.github.llamalad7:mixinextras-common:0.5.5"))
     }
+
 }
 
 configurations {
@@ -165,4 +166,3 @@ tasks.register("publishCurseForge", TaskPublishCurseForge) {
         System.out.println("CurseForge project ID not found")
     }
 }
-

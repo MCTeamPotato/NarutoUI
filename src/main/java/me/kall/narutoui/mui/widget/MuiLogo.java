@@ -61,7 +61,7 @@ public final class MuiLogo extends FrameLayout implements MuiShimmerContainer {
 
     @Override
     public void setShimmerable(@NotNull MuiShimmerable marker) {
-        /** Marker applied to the disc. */
+        /* Marker applied to the disc. */
         this.circle.setShimmerable(marker);
         MuiShimmer.refresh();
     }
