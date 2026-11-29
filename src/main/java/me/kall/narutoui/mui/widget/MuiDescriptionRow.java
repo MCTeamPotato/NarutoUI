@@ -55,7 +55,7 @@ public final class MuiDescriptionRow extends LinearLayout implements MuiShimmerC
 
     @Override
     public void setShimmerable(@NotNull MuiShimmerable marker) {
-        /** Marker applied to both text lines. */
+        /* Marker applied to both text lines. */
         MuiShimmerScope.apply(this.titleView, marker);
         MuiShimmerScope.apply(this.descriptionView, marker);
         MuiShimmer.refresh();

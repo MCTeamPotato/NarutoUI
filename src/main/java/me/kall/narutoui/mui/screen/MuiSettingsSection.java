@@ -47,7 +47,7 @@ public final class MuiSettingsSection {
     private final List<View> rows = new ArrayList<>();
     /** Open note block that collects consecutive notes, or {@code null}. */
     private @Nullable MuiLayout noteBlock;
-    /** Marker applied to the next row, consumed by {@link #add(View)}. */
+    /** Marker applied to the next row, consumed by add(View)t. */
     private @Nullable MuiShimmerable nextShimmerable;
     /** Marker applied to rows added to the current note block. */
     private MuiShimmerable noteShimmerable = MuiShimmerable.NEVER;

@@ -28,6 +28,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.function.Function;
 
@@ -57,6 +58,14 @@ public final class MuiConfigFragment extends Fragment implements MuiScreenHost, 
     private static final int RAIL_MAX_WIDTH = 220;
     /** Navigation label text size in SP, shared by measurement and the real item. */
     private static final float NAV_LABEL_SIZE = 13;
+    /** Rail title text size in SP. */
+    private static final float RAIL_TITLE_SIZE = 16;
+    /** Smallest rail title size in SP; below this the title is ellipsized. */
+    private static final float RAIL_TITLE_MIN_SIZE = 12;
+    /** Rail subtitle text size in SP. */
+    private static final float RAIL_SUBTITLE_SIZE = 10;
+    /** Smallest rail subtitle size in SP; below this the subtitle is ellipsized. */
+    private static final float RAIL_SUBTITLE_MIN_SIZE = 8;
 
     /** Shell model, resolved in {@link #onCreate(DataSet)}. */
     private @Nullable MuiConfigScreen.Model model;
@@ -203,7 +212,7 @@ public final class MuiConfigFragment extends Fragment implements MuiScreenHost, 
                 shell.setOrientation(LinearLayout.HORIZONTAL);
 
                 int railWidth = MuiControls.withFactory(this.model.widgetFactory(), () -> this.resolveRailWidth(context));
-                View rail = MuiShimmerProfile.withCurrent(this.model.shimmerProfile(), () -> MuiControls.withFactory(this.model.widgetFactory(), () -> this.buildRail(context, this.theme)));
+                View rail = MuiShimmerProfile.withCurrent(this.model.shimmerProfile(), () -> MuiControls.withFactory(this.model.widgetFactory(), () -> this.buildRail(context, this.theme, railWidth)));
                 shell.addView(rail, new LinearLayout.LayoutParams(railWidth, MuiControls.MATCH));
             }
         }
@@ -442,7 +451,7 @@ public final class MuiConfigFragment extends Fragment implements MuiScreenHost, 
         View previous = index < this.pages.size() ? this.pages.get(index) : null;
         int scroll = previous == null ? 0 : previous.getScrollY();
 
-        this.pages.replaceAll(ignored -> null);
+        Collections.fill(this.pages, null);
         this.showPage(index, false);
 
         if (index < this.pages.size()) restoreScroll(this.pages.get(index), scroll);
@@ -558,10 +567,11 @@ public final class MuiConfigFragment extends Fragment implements MuiScreenHost, 
     }
 
     /**
-     * Resolves the rail width from the longest page label. The label is measured with the same text
-     * factory, size and horizontal padding as the real navigation item, then the rail padding and a
-     * small safety margin are added. Short labels keep the minimum width; very long labels are
-     * capped and ellipsized by {@link #createNavItem} instead of widening the rail indefinitely.
+     * Resolves the rail width from the longest page label and the header block. Labels are measured
+     * with the same text factory, size and horizontal padding as the real navigation item; the title
+     * and subtitle are measured at their own sizes so a long header does not wrap mid-word. Short
+     * labels keep the minimum width; very long text is capped and then shrunk by
+     * {@link #fitRailLabel} instead of widening the rail indefinitely.
      *
      * @param context the screen context
      * @return the rail width in pixels
@@ -569,33 +579,106 @@ public final class MuiConfigFragment extends Fragment implements MuiScreenHost, 
     private int resolveRailWidth(@NotNull Context context) {
         int minWidth = MuiControls.dp(context, RAIL_MIN_WIDTH);
         int maxWidth = MuiControls.dp(context, RAIL_MAX_WIDTH);
-        int itemPadding = MuiControls.dp(context, 10);
-        int widest = 0;
+        int itemPadding = MuiControls.dp(context, 20);
+        int widestLabel = 0;
+        int widestHeader = 0;
 
         for (MuiConfigScreen.PageSpec spec : this.model.pages()) {
-            TextView probe = MuiControls.text(context, this.theme, MuiFormatting.strip(spec.navLabel()), NAV_LABEL_SIZE, this.theme.onSurfaceVariant());
-            probe.setSingleLine(true);
-            probe.setPadding(itemPadding, 0, itemPadding, 0);
+            widestLabel = Math.max(widestLabel, this.measureSingleLine(context, MuiFormatting.strip(spec.navLabel()), NAV_LABEL_SIZE, false));
+        }
 
-            int unspecified = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED);
-            probe.measure(unspecified, unspecified);
-            widest = Math.max(widest, probe.getMeasuredWidth());
+        if (this.model.railHeader() == null) {
+            widestHeader = this.measureSingleLine(context, this.model.title(), RAIL_TITLE_SIZE, true);
+            if (!this.model.subtitle().isBlank()) {
+                widestHeader = Math.max(widestHeader, this.measureSingleLine(context, this.model.subtitle(), RAIL_SUBTITLE_SIZE, false));
+            }
         }
 
         // Rail horizontal padding (12 + 12) plus a few DP so the longest label never sits flush
-        // against the scrollbar or the selected-item outline.
-        int wanted = widest + MuiControls.dp(context, 24 + 8);
+        // against the scrollbar or the selected-item outline. Nav items add their own 10 + 10 DP.
+        int wanted = Math.max(widestLabel + itemPadding, widestHeader) + MuiControls.dp(context, 24 + 8);
         return Math.max(minWidth, Math.min(maxWidth, wanted));
+    }
+
+    /**
+     * Measures one single-line string in SP-sized text.
+     *
+     * @param context the screen context
+     * @param text    text or translation key
+     * @param size    text size in SP
+     * @param bold    {@code true} to measure with the heading style
+     * @return the measured width in pixels
+     */
+    private int measureSingleLine(@NotNull Context context, @NotNull CharSequence text, float size, boolean bold) {
+        TextView probe = bold
+                ? MuiControls.heading(context, this.theme, text, size, this.theme.onSurface())
+                : MuiControls.text(context, this.theme, text, size, this.theme.onSurfaceVariant());
+
+        probe.setSingleLine(true);
+
+        int unspecified = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED);
+        probe.measure(unspecified, unspecified);
+        return probe.getMeasuredWidth();
+    }
+
+    /**
+     * Builds one single-line rail label that always fits the rail. The size is reduced in half-SP
+     * steps until the measured width fits; only when it still overflows at the minimum size is the
+     * text ellipsized. This keeps short headers at their designed size and stops long ones (or long
+     * translations) from wrapping mid-word.
+     *
+     * @param context   the screen context
+     * @param theme     active theme
+     * @param text      text or translation key
+     * @param size      preferred text size in SP
+     * @param minSize   smallest allowed text size in SP
+     * @param available width available for the label, in pixels
+     * @param color     text color
+     * @param bold      {@code true} to use the heading style
+     * @param marker    shimmer marker
+     * @return the label view
+     */
+    private @NotNull TextView fitRailLabel(@NotNull Context context, @NotNull MuiTheme theme,
+                                           @NotNull CharSequence text, float size, float minSize,
+                                           int available, int color, boolean bold,
+                                           @NotNull MuiShimmerable marker) {
+        TextView probe = bold
+                ? MuiControls.heading(context, theme, text, size, color)
+                : MuiControls.text(context, theme, text, size, color);
+        probe.setSingleLine(true);
+
+        int unspecified = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED);
+        float chosen = size;
+        boolean fits = false;
+
+        while (true) {
+            probe.setTextSize(chosen);
+            probe.measure(unspecified, unspecified);
+            if (probe.getMeasuredWidth() <= available) {
+                fits = true;
+                break;
+            }
+            if (chosen <= minSize) break;
+            chosen = Math.max(minSize, chosen - 0.5F);
+        }
+
+        TextView view = bold
+                ? MuiControls.heading(context, theme, text, chosen, color, marker)
+                : MuiControls.text(context, theme, text, chosen, color, marker);
+        view.setSingleLine(true);
+        if (!fits) view.setEllipsize(TextUtils.TruncateAt.END);
+        return view;
     }
 
     /**
      * Builds the navigation rail.
      *
-     * @param context the screen context
-     * @param theme   active theme
+     * @param context   the screen context
+     * @param theme     active theme
+     * @param railWidth resolved rail width in pixels, used to fit the header block
      * @return the rail layout
      */
-    private @NotNull LinearLayout buildRail(@NotNull Context context, @NotNull MuiTheme theme) {
+    private @NotNull LinearLayout buildRail(@NotNull Context context, @NotNull MuiTheme theme, int railWidth) {
         LinearLayout rail = MuiControls.column(context);
         rail.setPadding(MuiControls.dp(context, 12), MuiControls.dp(context, 18), MuiControls.dp(context, 12), MuiControls.dp(context, 12));
         rail.setBackground(new ColorDrawable(MuiControls.alpha(theme.surface(), 0.96F)));
@@ -607,11 +690,17 @@ public final class MuiConfigFragment extends Fragment implements MuiScreenHost, 
                 rail.addView(header, MuiControls.fill());
             }
         } else {
-            TextView title = MuiControls.heading(context, theme, this.model.title(), 16, theme.onSurface(), this.model.titlesShimmerable());
+            int headerWidth = railWidth - MuiControls.dp(context, 24);
+
+            TextView title = this.fitRailLabel(context, theme, this.model.title(),
+                    RAIL_TITLE_SIZE, RAIL_TITLE_MIN_SIZE, headerWidth,
+                    theme.onSurface(), true, this.model.titlesShimmerable());
             rail.addView(title, MuiControls.fill());
 
             if (!this.model.subtitle().isBlank()) {
-                TextView subtitle = MuiControls.text(context, theme, this.model.subtitle(), 10, theme.onSurfaceVariant(), this.model.titlesShimmerable());
+                TextView subtitle = this.fitRailLabel(context, theme, this.model.subtitle(),
+                        RAIL_SUBTITLE_SIZE, RAIL_SUBTITLE_MIN_SIZE, headerWidth,
+                        theme.onSurfaceVariant(), false, this.model.titlesShimmerable());
                 LinearLayout.LayoutParams params = MuiControls.fill();
                 params.topMargin = MuiControls.dp(context, 4);
                 rail.addView(subtitle, params);

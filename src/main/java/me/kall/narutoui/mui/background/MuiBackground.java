@@ -75,11 +75,12 @@ public interface MuiBackground {
     }
 
     /**
-     * Creates a fully transparent background.
+     * Creates a fully transparent background. Use this for screens that must leave the world
+     * visible, such as a floating quick-action panel.
      *
      * @return a transparent background provider
      */
-    static @NotNull MuiBackground transparent() {
+    public static @NotNull MuiBackground transparent() {
         return color(0x00000000);
     }
 
