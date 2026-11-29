@@ -75,3 +75,6 @@
 - Add `MuiWidgetFactory#numberField(Context, MuiTheme, int)` and the matching `MuiControls` overload; the `long` overload keeps creating a long field for 64-bit values.
 # 1.10.2
 - Add `pauseGame(boolean)` to `MuiConfigScreen.Builder` and `MuiSettingsScreen.Builder`; a screen can keep the game running while it is open. Configuration screens still pause by default.
+# 1.11.0
+- Add an embeddable color picker and shared wheel/slider controls, plus badge, chip group, lazy list, master-detail, and search widgets.
+- Add styled Minecraft component conversion and improve config rail sizing.
